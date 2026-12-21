@@ -301,3 +301,61 @@ def test_read_kb_handles_a_page_with_a_hostile_advisory_source_cell_quickly(tmp_
     assert elapsed < 0.5, f'read_kb took {elapsed:.3f}s on a hostile advisory cell'
     assert context['status'] == 'found'
     assert context['advisories'][0]['id'] == 'CVE-2024-0001'
+
+
+# --- modern KB table shapes & nested Go / Maven paths ------------------------
+
+def test_parse_advisories_handles_multi_id_and_six_column_tables(tmp_path):
+    page_dir = tmp_path / 'wiki' / 'homebrew'
+    page_dir.mkdir(parents=True)
+    page = (
+        '# node (Homebrew)\n\n'
+        '**Current Status:** advisory-mapped\n\n'
+        '## Known Vulnerabilities\n\n'
+        '### 2026-12-17 out-of-band release\n\n'
+        '| CVE / Issue | Severity | Description | Lines | Fixed in | Source |\n'
+        '|-------------|----------|-------------|-------|----------|--------|\n'
+        '| CVE-2026-143945 | Critical CVSS 9.8 | V8 JSON.parse UAF | 26.x | 26.15.1 | [Node.js advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability) |\n\n'
+        '### Multi-ID rows\n\n'
+        '| CVE / Issue | Severity | Description | Fixed in | Source |\n'
+        '|-------------|----------|-------------|----------|--------|\n'
+        '| CVE-2026-140097 / GHSA-p4f5-76q4-ffq7 | Critical | Dev server RCE | 6.4.6 | [GHSA](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) |\n'
+        '| CVE-2026-142748 ("NemesIIS") | Critical | ASP.NET RCE | Dec 2026 | [MSRC](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748) |\n'
+        '| (none on record) | — | — | — | — |\n'
+    )
+    (page_dir / 'node.md').write_text(page)
+    context = read_kb(tmp_path, Package('homebrew', 'node', '26.15.0', {}))
+
+    assert context['status'] == 'found'
+    advs = context['advisories']
+    assert [a['id'] for a in advs] == ['CVE-2026-143945', 'CVE-2026-140097', 'CVE-2026-142748']
+    assert advs[0]['fixed_in'] == '26.15.1'
+    assert advs[0]['source'] == 'https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability'
+    assert advs[1]['fixed_in'] == '6.4.6'
+    assert advs[1]['source'] == 'https://github.com/advisories/GHSA-p4f5-76q4-ffq7'
+    assert advs[2]['source'] == 'https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748'
+
+
+def test_nested_go_and_maven_paths_resolve_and_reject_traversal(tmp_path):
+    go_dir = tmp_path / 'wiki' / 'go' / 'github.com' / 'grafana'
+    go_dir.mkdir(parents=True)
+    (go_dir / 'grafana.md').write_text('# grafana (go)\n\n**Current Status:** advisory-mapped\n')
+
+    maven_dir = tmp_path / 'wiki' / 'maven' / 'org.apache.logging.log4j'
+    maven_dir.mkdir(parents=True)
+    (maven_dir / 'log4j-core.md').write_text('# log4j-core (maven)\n\n**Current Status:** advisory-mapped\n')
+
+    go_ctx = read_kb(tmp_path, Package('go', 'github.com/grafana/grafana', '11.0.0', {}))
+    assert go_ctx['status'] == 'found'
+    assert go_ctx['page'] == 'wiki/go/github.com/grafana/grafana.md'
+
+    maven_colon = read_kb(tmp_path, Package('maven', 'org.apache.logging.log4j:log4j-core', '2.14.1', {}))
+    assert maven_colon['status'] == 'found'
+    assert maven_colon['page'] == 'wiki/maven/org.apache.logging.log4j/log4j-core.md'
+
+    maven_slash = read_kb(tmp_path, Package('maven', 'org.apache.logging.log4j/log4j-core', '2.14.1', {}))
+    assert maven_slash['status'] == 'found'
+
+    for bad in ('github.com/../etc/passwd', '/github.com/grafana/grafana', 'github.com//grafana'):
+        bad_ctx = read_kb(tmp_path, Package('go', bad, '1.0.0', {}))
+        assert bad_ctx['status'] == 'malformed'

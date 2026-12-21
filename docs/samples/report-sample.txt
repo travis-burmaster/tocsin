@@ -49,6 +49,21 @@ Tocsin scan report (scopes: brew, files, project)
       evidence: range: >=7.76.0 <8.12.0
       evidence: https://curl.se/docs/CVE-2025-0167.json
       evidence: https://curl.se/docs/CVE-2025-0167.html
+  - [detected] curl 8.0.0 (severity=Medium, confidence=high)
+      action: upgrade curl to 8.22.0 or later
+      evidence: CURL-CVE-2026-19931
+      evidence: CVE-2026-19931
+      evidence: range: >=7.64.1 <8.22.0
+      evidence: https://curl.se/docs/CVE-2026-19931.json
+      evidence: https://curl.se/docs/CVE-2026-19931.html
+  - [detected] curl 8.0.0 (severity=Low, confidence=high)
+      action: upgrade curl to 8.22.0 or later
+      evidence: CURL-CVE-2026-80230
+      evidence: CVE-2026-80230
+      evidence: range: >=7.45.0 <8.22.0
+      evidence: https://curl.se/docs/CVE-2026-80230.json
+      evidence: https://curl.se/docs/CVE-2026-80230.html
+      evidence: homebrew/core curl depends on openssl@3
   - [unassessed] openssl@3 3.6.2 (severity=unknown, confidence=high)
       action: no reviewed advisory adapter for this formula
       evidence: https://github.com/travis-burmaster/oss-security-kb/blob/main/wiki/homebrew/openssl@3.md

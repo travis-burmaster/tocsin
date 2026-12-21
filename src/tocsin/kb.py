@@ -25,10 +25,16 @@ _ECOSYSTEM_PAGES: dict[str, str] = {
     'python': 'wiki/python',
     'rust': 'wiki/rust',
     'go': 'wiki/go',
+    'maven': 'wiki/maven',
     'dotnet': 'wiki/dotnet',
     'linux': 'wiki/linux',
     'kubernetes': 'wiki/kubernetes',
 }
+
+# Ecosystems whose KB pages may live in nested subdirectories under
+# wiki/<ecosystem>/ (e.g. wiki/go/github.com/grafana/grafana.md,
+# wiki/maven/org.apache.logging.log4j/log4j-core.md).
+_NESTED_ECOSYSTEMS: frozenset[str] = frozenset({'go', 'maven'})
 
 # Explicit (ecosystem, package name) -> page-name overrides, checked before
 # the derived name below. The KB has no scoped npm pages yet, so this is
@@ -58,6 +64,12 @@ _REPOSITORY_RE = re.compile(r'\*\*Repository:\*\*\s*(.+)')
 _LAST_UPDATED_RE = re.compile(r'\*Last updated:\s*(\d{4}-\d{2}-\d{2})')
 _DATE_CELL_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _ADVISORY_ID_RE = re.compile(r'^[\w.\-]+$')
+_ADVISORY_PREFIX_RE = re.compile(
+    r'^(?:CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}|'
+    r'RUSTSEC-\d{4}-\d{4}|PYSEC-\d{4}-\d+|GO-\d{4}-\d+|'
+    r'GLIBC-SA-\d{4}-\d+|MNDT-\d{4}-\d+|CURL-CVE-\d{4}-\d+)\b',
+    re.IGNORECASE,
+)
 _TABLE_SEPARATOR_RE = re.compile(r'^:?-{2,}:?$')
 
 _KB_SOURCE_REPO = 'https://github.com/travis-burmaster/oss-security-kb'
@@ -80,7 +92,21 @@ def _page_name(ecosystem: str, name: str) -> str:
     if ecosystem == 'npm' and name.startswith('@') and '/' in name:
         scope, rest = name[1:].split('/', 1)
         return f'{scope}__{rest}'
+    if ecosystem == 'maven' and ':' in name:
+        group, artifact = name.split(':', 1)
+        return f'{group}/{artifact}'
     return name
+
+
+def _is_valid_page_name(ecosystem: str, page_name: str) -> bool:
+    """Validate a derived KB page name without permitting path traversal."""
+    if ecosystem in _NESTED_ECOSYSTEMS:
+        segments = page_name.split('/')
+        return bool(segments) and all(
+            seg not in ('', '.', '..') and _PAGE_NAME_RE.match(seg)
+            for seg in segments
+        )
+    return page_name not in ('', '.', '..') and bool(_PAGE_NAME_RE.match(page_name))
 
 
 def _match(pattern: re.Pattern[str], text: str) -> str | None:
@@ -100,18 +126,31 @@ def _table_section(text: str, heading: str) -> str:
     return rest[:next_heading.start()] if next_heading else rest
 
 
+def _table_blocks(section: str) -> list[tuple[list[str], list[list[str]]]]:
+    """Parse one or more Markdown tables in `section` as `(header, data_rows)` pairs."""
+    blocks: list[list[list[str]]] = []
+    current: list[list[str]] = []
+    for line in section.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('|') and stripped.endswith('|'):
+            cells = [cell.strip() for cell in stripped[1:-1].split('|')]
+            if all(_TABLE_SEPARATOR_RE.match(cell) for cell in cells):
+                continue
+            current.append(cells)
+        elif current:
+            blocks.append(current)
+            current = []
+    if current:
+        blocks.append(current)
+    return [(rows[0], rows[1:]) for rows in blocks if rows]
+
+
 def _table_rows(section: str) -> list[list[str]]:
     """Parse a Markdown table's data rows (header and separator dropped)."""
     rows: list[list[str]] = []
-    for line in section.splitlines():
-        line = line.strip()
-        if not (line.startswith('|') and line.endswith('|')):
-            continue
-        cells = [cell.strip() for cell in line[1:-1].split('|')]
-        if all(_TABLE_SEPARATOR_RE.match(cell) for cell in cells):
-            continue  # separator row, e.g. |------|------|
-        rows.append(cells)
-    return rows[1:] if rows else []  # drop the header row
+    for _header, data_rows in _table_blocks(section):
+        rows.extend(data_rows)
+    return rows
 
 
 # A source-link cell is a short Markdown link like "[curl advisory](https://...)"
@@ -154,20 +193,61 @@ def _parse_audits(text: str) -> list[dict[str, object]]:
     return audits
 
 
+def _extract_advisory_id(cell: str) -> str | None:
+    """Extract the canonical primary advisory ID from a table cell, or None."""
+    cleaned = cell.strip().strip('`*')
+    match = _ADVISORY_PREFIX_RE.match(cleaned)
+    if match:
+        return match.group(0)
+    if _ADVISORY_ID_RE.match(cleaned):
+        return cleaned
+    return None
+
+
+def _advisory_column_map(header: list[str]) -> tuple[int, int | None, int | None, int | None]:
+    """Map column indices for (id, severity, fixed_in, source) from a table header."""
+    id_idx: int | None = None
+    sev_idx: int | None = None
+    fixed_idx: int | None = None
+    source_idx: int | None = None
+    for idx, raw in enumerate(header):
+        col = raw.lower()
+        if id_idx is None and any(k in col for k in ('cve', 'ghsa', 'issue', 'advisory', 'id')):
+            id_idx = idx
+        elif sev_idx is None and 'severity' in col:
+            sev_idx = idx
+        elif fixed_idx is None and 'fixed' in col:
+            fixed_idx = idx
+        elif source_idx is None and any(k in col for k in ('source', 'link', 'ref')):
+            source_idx = idx
+    return (
+        id_idx if id_idx is not None else 0,
+        sev_idx,
+        fixed_idx,
+        source_idx,
+    )
+
+
 def _parse_advisories(text: str) -> list[dict[str, object]]:
     advisories: list[dict[str, object]] = []
-    for cells in _table_rows(_table_section(text, 'Known Vulnerabilities')):
-        if len(cells) < 5:
-            continue
-        identifier, severity, _description, fixed_in, source = cells[:5]
-        if not _ADVISORY_ID_RE.match(identifier):
-            continue  # placeholder row (e.g. "(none on record)"), not an id
-        advisories.append({
-            'id': identifier,
-            'severity': severity,
-            'fixed_in': fixed_in,
-            'source': _extract_link(source),
-        })
+    for header, data_rows in _table_blocks(_table_section(text, 'Known Vulnerabilities')):
+        id_idx, sev_idx, fixed_idx, source_idx = _advisory_column_map(header)
+        for cells in data_rows:
+            if len(cells) < 5:
+                continue
+            raw_id = cells[id_idx] if id_idx < len(cells) else ''
+            identifier = _extract_advisory_id(raw_id)
+            if identifier is None:
+                continue  # placeholder row (e.g. "(none on record)"), not an id
+            severity = cells[sev_idx] if sev_idx is not None and sev_idx < len(cells) else cells[1]
+            fixed_in = cells[fixed_idx] if fixed_idx is not None and fixed_idx < len(cells) else cells[-2]
+            source_cell = cells[source_idx] if source_idx is not None and source_idx < len(cells) else cells[-1]
+            advisories.append({
+                'id': identifier,
+                'severity': severity,
+                'fixed_in': fixed_in,
+                'source': _extract_link(source_cell),
+            })
     return advisories
 
 
@@ -198,7 +278,7 @@ def read_kb(root: Path, package: Package) -> dict[str, object]:
         }
 
     page_name = _page_name(package.ecosystem, package.name)
-    if not _PAGE_NAME_RE.match(page_name):
+    if not _is_valid_page_name(package.ecosystem, page_name):
         return {
             'status': 'malformed',
             'reason': f'invalid KB page name derived from package name: {page_name!r}',

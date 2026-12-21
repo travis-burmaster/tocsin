@@ -97,6 +97,39 @@
         },
         {
           "category": "package",
+          "subject": "curl 8.0.0",
+          "status": "detected",
+          "severity": "Medium",
+          "confidence": "high",
+          "evidence": [
+            "CURL-CVE-2026-19931",
+            "CVE-2026-19931",
+            "range: >=7.64.1 <8.22.0",
+            "https://curl.se/docs/CVE-2026-19931.json",
+            "https://curl.se/docs/CVE-2026-19931.html"
+          ],
+          "action": "upgrade curl to 8.22.0 or later",
+          "observed_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "category": "package",
+          "subject": "curl 8.0.0",
+          "status": "detected",
+          "severity": "Low",
+          "confidence": "high",
+          "evidence": [
+            "CURL-CVE-2026-80230",
+            "CVE-2026-80230",
+            "range: >=7.45.0 <8.22.0",
+            "https://curl.se/docs/CVE-2026-80230.json",
+            "https://curl.se/docs/CVE-2026-80230.html",
+            "homebrew/core curl depends on openssl@3"
+          ],
+          "action": "upgrade curl to 8.22.0 or later",
+          "observed_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "category": "package",
           "subject": "openssl@3 3.6.2",
           "status": "unassessed",
           "severity": "unknown",
@@ -213,15 +246,15 @@
         ],
         "assessments": {
           "curl": {
-            "records_total": 6,
+            "records_total": 12,
             "snapshot": {
               "source": "https://curl.se/docs/vuln.json",
-              "source_retrieved": "2026-09-08",
-              "reviewed_at": "2026-09-08",
+              "source_retrieved": "2026-12-21",
+              "reviewed_at": "2026-12-21",
               "reviewer": "Tocsin maintainers (LLM-assisted review of upstream advisories)"
             },
-            "coverage_note": "curated snapshot of 6 upstream advisories, not the full history",
-            "records_compared": 6,
+            "coverage_note": "curated snapshot of 12 upstream advisories, not the full history",
+            "records_compared": 12,
             "skipped_withdrawn": 0,
             "not_applicable": [
               {
