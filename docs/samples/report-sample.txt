@@ -50,17 +50,23 @@ Tocsin scan report (scopes: brew, files, project)
       evidence: https://curl.se/docs/CVE-2025-0167.json
       evidence: https://curl.se/docs/CVE-2025-0167.html
   - [detected] curl 8.0.0 (severity=Medium, confidence=high)
-      action: upgrade curl to 8.22.0 or later
+      action: upgrade curl to 8.14.2 or later
       evidence: CURL-CVE-2026-19931
       evidence: CVE-2026-19931
-      evidence: range: >=7.64.1 <8.22.0
+      evidence: range: >=7.64.1 <8.14.2
+      evidence: range: >=8.15.0 <8.16.1
+      evidence: range: >=8.17.0 <8.20.1
+      evidence: range: >=8.21.0 <8.22.0
       evidence: https://curl.se/docs/CVE-2026-19931.json
       evidence: https://curl.se/docs/CVE-2026-19931.html
   - [detected] curl 8.0.0 (severity=Low, confidence=high)
-      action: upgrade curl to 8.22.0 or later
+      action: upgrade curl to 8.14.2 or later
       evidence: CURL-CVE-2026-80230
       evidence: CVE-2026-80230
-      evidence: range: >=7.45.0 <8.22.0
+      evidence: range: >=7.45.0 <8.14.2
+      evidence: range: >=8.15.0 <8.16.1
+      evidence: range: >=8.17.0 <8.20.1
+      evidence: range: >=8.21.0 <8.22.0
       evidence: https://curl.se/docs/CVE-2026-80230.json
       evidence: https://curl.se/docs/CVE-2026-80230.html
       evidence: homebrew/core curl depends on openssl@3

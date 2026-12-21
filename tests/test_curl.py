@@ -340,3 +340,12 @@ def test_shipped_snapshot_detects_2026_http2_uaf_below_8_23_0():
     assert cve_hits[0].status == 'detected'
     assert cve_hits[0].severity == 'High'
     assert cve_hits[0].action == 'upgrade curl to 8.23.0 or later'
+
+
+@pytest.mark.parametrize('patched_version', ['8.14.3', '8.16.2', '8.20.2', '8.23.0'])
+def test_shipped_snapshot_does_not_flag_backported_patch_releases(patched_version):
+    records = load_records(DEFAULT_RECORDS)
+    package = Package('homebrew', 'curl', patched_version, {'tap': 'homebrew/core'})
+    result = assess_curl(package, records)
+    assert all(f.status != 'detected' for f in result.findings)
+    assert result.findings[0].status == 'no-known-match'

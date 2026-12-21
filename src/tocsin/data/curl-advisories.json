@@ -113,102 +113,129 @@
       "aliases": ["CVE-2026-3805"],
       "summary": "Use after free in SMB connection reuse",
       "severity": "Medium",
-      "ranges": [{"introduced": "8.13.0", "fixed": "8.19.0"}],
+      "ranges": [
+        {"introduced": "8.13.0", "fixed": "8.14.2"},
+        {"introduced": "8.15.0", "fixed": "8.16.1"},
+        {"introduced": "8.17.0", "fixed": "8.19.0"}
+      ],
       "affects": "both",
       "requires": {},
       "withdrawn": null,
       "published": "2026-03-11T08:00:00.00Z",
-      "modified": "2026-03-11T08:00:00.00Z",
+      "modified": "2026-10-24T23:17:46.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-3805.json",
         "https://curl.se/docs/CVE-2026-3805.html"
       ],
-      "notes": "last_affected 8.18.0 per upstream curl/curl-www docs/vuln.pm (CWE-416)."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.14.2, 8.16.1, 8.19.0; CWE-416)."
     },
     {
       "id": "CURL-CVE-2026-8925",
       "aliases": ["CVE-2026-8925"],
       "summary": "SASL double-free",
       "severity": "Medium",
-      "ranges": [{"introduced": "8.15.0", "fixed": "8.21.0"}],
+      "ranges": [
+        {"introduced": "8.15.0", "fixed": "8.16.1"},
+        {"introduced": "8.17.0", "fixed": "8.20.1"}
+      ],
       "affects": "both",
       "requires": {},
       "withdrawn": null,
       "published": "2026-06-24T08:00:00.00Z",
-      "modified": "2026-06-24T08:00:00.00Z",
+      "modified": "2026-10-24T23:17:46.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-8925.json",
         "https://curl.se/docs/CVE-2026-8925.html"
       ],
-      "notes": "last_affected 8.20.0 per upstream curl/curl-www docs/vuln.pm (CWE-415)."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.16.1, 8.20.1, 8.21.0; empty 8.21.0..8.21.0 feed marker omitted; CWE-415)."
     },
     {
       "id": "CURL-CVE-2026-19931",
       "aliases": ["CVE-2026-19931"],
       "summary": "Negotiate ambient user connection reuse",
       "severity": "Medium",
-      "ranges": [{"introduced": "7.64.1", "fixed": "8.22.0"}],
+      "ranges": [
+        {"introduced": "7.64.1", "fixed": "8.14.2"},
+        {"introduced": "8.15.0", "fixed": "8.16.1"},
+        {"introduced": "8.17.0", "fixed": "8.20.1"},
+        {"introduced": "8.21.0", "fixed": "8.22.0"}
+      ],
       "affects": "both",
       "requires": {},
       "withdrawn": null,
       "published": "2026-09-02T08:00:00.00Z",
-      "modified": "2026-09-02T08:00:00.00Z",
+      "modified": "2026-10-24T23:17:46.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-19931.json",
         "https://curl.se/docs/CVE-2026-19931.html"
       ],
-      "notes": "last_affected 8.21.0 per upstream curl/curl-www docs/vuln.pm (CWE-488)."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.14.2, 8.16.1, 8.20.1, 8.22.0; CWE-488)."
     },
     {
       "id": "CURL-CVE-2026-80229",
       "aliases": ["CVE-2026-80229"],
       "summary": "OpenSSL provider use-after-free",
       "severity": "Low",
-      "ranges": [{"introduced": "8.14.0", "fixed": "8.22.0"}],
+      "ranges": [
+        {"introduced": "8.14.0", "fixed": "8.14.2"},
+        {"introduced": "8.15.0", "fixed": "8.16.1"},
+        {"introduced": "8.17.0", "fixed": "8.20.1"},
+        {"introduced": "8.21.0", "fixed": "8.22.0"}
+      ],
       "affects": "both",
       "requires": {"tls_backend": "openssl"},
       "withdrawn": null,
       "published": "2026-09-02T08:00:00.00Z",
-      "modified": "2026-09-02T08:00:00.00Z",
+      "modified": "2026-10-26T08:49:26.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-80229.json",
         "https://curl.se/docs/CVE-2026-80229.html"
       ],
-      "notes": "last_affected 8.21.0 per upstream curl/curl-www docs/vuln.pm (CWE-416). Applies to OpenSSL backend (used by Homebrew core curl)."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.14.2, 8.16.1, 8.20.1, 8.22.0; CWE-416). Applies to OpenSSL backend (used by Homebrew core curl)."
     },
     {
       "id": "CURL-CVE-2026-80230",
       "aliases": ["CVE-2026-80230"],
       "summary": "OpenSSL pinning bypass",
       "severity": "Low",
-      "ranges": [{"introduced": "7.45.0", "fixed": "8.22.0"}],
+      "ranges": [
+        {"introduced": "7.45.0", "fixed": "8.14.2"},
+        {"introduced": "8.15.0", "fixed": "8.16.1"},
+        {"introduced": "8.17.0", "fixed": "8.20.1"},
+        {"introduced": "8.21.0", "fixed": "8.22.0"}
+      ],
       "affects": "both",
       "requires": {"tls_backend": "openssl"},
       "withdrawn": null,
       "published": "2026-09-02T08:00:00.00Z",
-      "modified": "2026-09-02T08:00:00.00Z",
+      "modified": "2026-10-24T23:17:46.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-80230.json",
         "https://curl.se/docs/CVE-2026-80230.html"
       ],
-      "notes": "last_affected 8.21.0 per upstream curl/curl-www docs/vuln.pm (CWE-295). Applies to OpenSSL backend (used by Homebrew core curl)."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.14.2, 8.16.1, 8.20.1, 8.22.0; CWE-295). Applies to OpenSSL backend (used by Homebrew core curl)."
     },
     {
       "id": "CURL-CVE-2026-92392",
       "aliases": ["CVE-2026-92392"],
       "summary": "HTTP/2 upload use-after-free",
       "severity": "High",
-      "ranges": [{"introduced": "8.12.0", "fixed": "8.23.0"}],
+      "ranges": [
+        {"introduced": "8.12.0", "fixed": "8.14.3"},
+        {"introduced": "8.15.0", "fixed": "8.16.2"},
+        {"introduced": "8.17.0", "fixed": "8.20.2"},
+        {"introduced": "8.21.0", "fixed": "8.23.0"}
+      ],
       "affects": "both",
       "requires": {},
       "withdrawn": null,
       "published": "2026-10-14T08:00:00.00Z",
-      "modified": "2026-10-14T08:00:00.00Z",
+      "modified": "2026-10-24T23:17:46.00Z",
       "sources": [
         "https://curl.se/docs/CVE-2026-92392.json",
         "https://curl.se/docs/CVE-2026-92392.html"
       ],
-      "notes": "last_affected 8.22.0 per upstream curl/curl-www docs/vuln.pm (CWE-416). Homebrew core builds curl with HTTP/2 (nghttp2); fixed in 8.23.0."
+      "notes": "Multi-branch SEMVER ranges from https://curl.se/docs/vuln.json (fixed in 8.14.3, 8.16.2, 8.20.2, 8.23.0; CWE-416). Homebrew core builds curl with HTTP/2 (nghttp2)."
     }
   ]
 }

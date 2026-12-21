@@ -104,11 +104,14 @@
           "evidence": [
             "CURL-CVE-2026-19931",
             "CVE-2026-19931",
-            "range: >=7.64.1 <8.22.0",
+            "range: >=7.64.1 <8.14.2",
+            "range: >=8.15.0 <8.16.1",
+            "range: >=8.17.0 <8.20.1",
+            "range: >=8.21.0 <8.22.0",
             "https://curl.se/docs/CVE-2026-19931.json",
             "https://curl.se/docs/CVE-2026-19931.html"
           ],
-          "action": "upgrade curl to 8.22.0 or later",
+          "action": "upgrade curl to 8.14.2 or later",
           "observed_at": "2026-01-01T00:00:00Z"
         },
         {
@@ -120,12 +123,15 @@
           "evidence": [
             "CURL-CVE-2026-80230",
             "CVE-2026-80230",
-            "range: >=7.45.0 <8.22.0",
+            "range: >=7.45.0 <8.14.2",
+            "range: >=8.15.0 <8.16.1",
+            "range: >=8.17.0 <8.20.1",
+            "range: >=8.21.0 <8.22.0",
             "https://curl.se/docs/CVE-2026-80230.json",
             "https://curl.se/docs/CVE-2026-80230.html",
             "homebrew/core curl depends on openssl@3"
           ],
-          "action": "upgrade curl to 8.22.0 or later",
+          "action": "upgrade curl to 8.14.2 or later",
           "observed_at": "2026-01-01T00:00:00Z"
         },
         {
