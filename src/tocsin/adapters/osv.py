@@ -75,6 +75,7 @@ _ECOSYSTEM_KB_MAP = {
     'npm': 'npm',
     'crates.io': 'rust',
     'Go': 'go',
+    'Maven': 'maven',
     'NuGet': 'dotnet',
 }
 

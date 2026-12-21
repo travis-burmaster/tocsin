@@ -64,8 +64,8 @@ from tocsin.models import CheckResult, Finding, Package
 # matter (record content), and any change to the header fields must update
 # both places.
 SNAPSHOT_SOURCE = 'https://curl.se/docs/vuln.json'
-SNAPSHOT_SOURCE_RETRIEVED = '2026-09-08'
-SNAPSHOT_REVIEWED_AT = '2026-09-08'
+SNAPSHOT_SOURCE_RETRIEVED = '2026-12-21'
+SNAPSHOT_REVIEWED_AT = '2026-12-21'
 SNAPSHOT_REVIEWER = 'Tocsin maintainers (LLM-assisted review of upstream advisories)'
 
 _SCHEMA_VERSION = 1

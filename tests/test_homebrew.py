@@ -543,7 +543,7 @@ def test_inventory_curl_current_stable_is_no_known_match(monkeypatch):
         'name': 'curl',
         'full_name': 'curl',
         'tap': 'homebrew/core',
-        'installed': [{'version': '8.21.0'}],
+        'installed': [{'version': '8.23.0'}],
     }])
 
     def fake_runner(argv, *, timeout, max_bytes, extra_env=None):
